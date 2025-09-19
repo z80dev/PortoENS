@@ -175,17 +175,14 @@ function App() {
     connectError,
   ])
 
-  const themeToggleLabel = theme === 'dark' ? 'Light mode' : 'Dark mode'
   const themeToggleAriaLabel =
     theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
 
   return (
     <div className="app">
       <header className="header">
-        <div>
+        <div className="header-top">
           <h1>Porto ENS Registrar</h1>
-        </div>
-        <div className="header-controls">
           <button
             type="button"
             className="theme-toggle"
@@ -194,40 +191,40 @@ function App() {
             aria-label={themeToggleAriaLabel}
             title={themeToggleAriaLabel}
           >
-            {themeToggleLabel}
+            <span aria-hidden="true">{theme === 'dark' ? '☀️' : '🌙'}</span>
           </button>
+        </div>
 
-          <div className="wallet">
-            {address ? (
-              <>
-                <span className="address">Connected: {address}</span>
-                <button type="button" onClick={() => disconnect()}>
-                  Disconnect
-                </button>
-              </>
-            ) : (
-              <div className="connectors">
-                {connectors.length > 0 ? (
-                  connectors.map((connector) => (
-                    <button
-                      key={connector.uid}
-                      type="button"
-                      onClick={() => connect({ connector })}
-                      disabled={
-                        connectStatus === 'pending' || connector.ready === false
-                      }
-                    >
-                      {connector.name}
-                    </button>
-                  ))
-                ) : (
-                  <span className="status error">
-                    No browser wallets detected. Install MetaMask or Coinbase Wallet.
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
+        <div className="wallet">
+          {address ? (
+            <>
+              <span className="address">Connected: {address}</span>
+              <button type="button" onClick={() => disconnect()}>
+                Disconnect
+              </button>
+            </>
+          ) : (
+            <div className="connectors">
+              {connectors.length > 0 ? (
+                connectors.map((connector) => (
+                  <button
+                    key={connector.uid}
+                    type="button"
+                    onClick={() => connect({ connector })}
+                    disabled={
+                      connectStatus === 'pending' || connector.ready === false
+                    }
+                  >
+                    {connector.name}
+                  </button>
+                ))
+              ) : (
+                <span className="status error">
+                  No browser wallets detected. Install MetaMask or Coinbase Wallet.
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </header>
 

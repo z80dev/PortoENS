@@ -11,10 +11,16 @@ main {
 
 .header {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 1.5rem;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .header h1 {
@@ -22,25 +28,20 @@ main {
   font-size: 2rem;
 }
 
-.header-controls {
+.wallet {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.wallet {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+  width: 100%;
 }
 
 .connectors {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  justify-content: flex-end;
 }
 
 .address {
@@ -126,14 +127,20 @@ button:not(:disabled):hover {
   opacity: 0.9;
 }
 
+
 .theme-toggle {
-  align-self: center;
-  padding: 0.45rem 1.1rem;
+  padding: 0.4rem 0.5rem;
   border-radius: 999px;
   border: 1px solid var(--theme-toggle-border);
   background: var(--theme-toggle-bg);
   color: var(--theme-toggle-text);
   font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  align-self: center;
+  margin-left: auto;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
@@ -165,6 +172,11 @@ button:not(:disabled):hover {
   color: var(--success);
 }
 
+.connectors button {
+  width: min(100%, 220px);
+  flex: 1 1 160px;
+}
+
 @media (max-width: 600px) {
   .card {
     padding: 1.25rem;
@@ -172,16 +184,6 @@ button:not(:disabled):hover {
 
   .header h1 {
     font-size: 1.6rem;
-  }
-
-  .header-controls {
-    justify-content: flex-start;
-    width: 100%;
-    gap: 0.5rem;
-  }
-
-  .theme-toggle {
-    order: 2;
   }
 
   .wallet {
@@ -207,13 +209,8 @@ button:not(:disabled):hover {
     align-items: stretch;
   }
 
-  .header-controls {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
   .theme-toggle {
-    width: 100%;
+    width: auto;
   }
 
   .wallet {
