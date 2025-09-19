@@ -1,4 +1,4 @@
-name = "portoens-pages"
+name = "portoens"
 pages_build_output_dir = "dist"
 
 # Optional: add `account_id = "..."` after running `npx wrangler whoami` if you manage multiple accounts.

@@ -2,21 +2,54 @@
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color: #0f172a;
-  background-color: #edf2fb;
+  color: var(--text);
+  background-color: var(--background);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color-scheme: light;
 
+  --background: #edf2fb;
+  --background-accent-1: rgba(37, 99, 235, 0.14);
+  --background-accent-2: rgba(124, 58, 237, 0.12);
   --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --surface-hover: rgba(226, 232, 240, 0.85);
   --border: #e2e8f0;
-  --border-stronger: #cbd5f5;
+  --input-bg: #ffffff;
+  --input-border: #cbd5f5;
   --muted: #475569;
   --text: #0f172a;
   --danger: #dc2626;
   --success: #15803d;
+  --card-shadow: 0 18px 40px -24px rgba(15, 23, 42, 0.45);
+  --theme-toggle-border: rgba(148, 163, 184, 0.65);
+  --theme-toggle-bg: rgba(255, 255, 255, 0.75);
+  --theme-toggle-hover: rgba(226, 232, 240, 0.85);
+  --theme-toggle-text: #0f172a;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #020617;
+  --background-accent-1: rgba(37, 99, 235, 0.22);
+  --background-accent-2: rgba(124, 58, 237, 0.18);
+  --surface: #0f172a;
+  --surface-muted: #1e293b;
+  --surface-hover: rgba(51, 65, 85, 0.65);
+  --border: rgba(148, 163, 184, 0.25);
+  --input-bg: rgba(15, 23, 42, 0.95);
+  --input-border: rgba(148, 163, 184, 0.35);
+  --muted: #94a3b8;
+  --text: #e2e8f0;
+  --danger: #f87171;
+  --success: #34d399;
+  --card-shadow: 0 24px 40px -24px rgba(15, 23, 42, 0.75);
+  --theme-toggle-border: rgba(148, 163, 184, 0.3);
+  --theme-toggle-bg: rgba(15, 23, 42, 0.95);
+  --theme-toggle-hover: rgba(30, 41, 59, 0.95);
+  --theme-toggle-text: #e2e8f0;
 }
 
 a {
@@ -27,14 +60,28 @@ a:hover {
   color: #2563eb;
 }
 
+:root[data-theme='dark'] a:hover {
+  color: #60a5fa;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.14), transparent 45%),
-    radial-gradient(circle at bottom right, rgba(124, 58, 237, 0.12), transparent 42%),
-    #edf2fb;
+  background: radial-gradient(
+      circle at top left,
+      var(--background-accent-1),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at bottom right,
+      var(--background-accent-2),
+      transparent 42%
+    ),
+    var(--background);
   display: flex;
   justify-content: center;
+  color: var(--text);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 #root {
@@ -48,4 +95,16 @@ button {
 
 input {
   font-family: inherit;
+}
+
+@media (max-width: 768px) {
+  #root {
+    padding: 2.25rem 1.1rem 3.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  #root {
+    padding: 1.5rem 0.75rem 2.5rem;
+  }
 }

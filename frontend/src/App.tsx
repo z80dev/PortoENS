@@ -10,8 +10,9 @@ import {
 } from 'wagmi'
 import './App.css'
 import { portoEnsRegistrarAbi } from './lib/portoEnsRegistrarAbi'
+import { useTheme } from './lib/useTheme'
 
-const DEFAULT_LABEL_MAX = 32
+const DEFAULT_NAME_MAX = 32
 const DEFAULT_REGISTRAR_ADDRESS = '0xB0df238FF54B2c102Fe1E81191A4f806937016D7' as const
 const DEFAULT_PARENT_NAME = 'otrop.eth'
 
@@ -30,12 +31,11 @@ function App() {
   const envParentName = import.meta.env.VITE_DEFAULT_PARENT_NAME ?? ''
   const parentName = envParentName.trim() || DEFAULT_PARENT_NAME
 
-  const [contractAddress, setContractAddress] = useState(
-    () => envRegistrarAddress ?? DEFAULT_REGISTRAR_ADDRESS,
-  )
-  const [label, setLabel] = useState('')
+  const registrarAddress = (envRegistrarAddress?.trim() || DEFAULT_REGISTRAR_ADDRESS) as string
+  const [name, setName] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
   const [txError, setTxError] = useState<string | null>(null)
+  const { theme, toggleTheme } = useTheme()
 
   const { parentNode, namehashError } = useMemo(() => {
     const trimmedParentNode = envParentNode.trim()
@@ -74,7 +74,7 @@ function App() {
     }
   }, [envParentNode, parentName])
 
-  const domainPreview = `${(label.trim() || '___')}.${parentName}`
+  const domainPreview = `${(name.trim() || '___')}.${parentName}`
 
   const {
     data: txHash,
@@ -98,12 +98,8 @@ function App() {
     return isWriting || isConfirming
   }, [address, isWriting, isConfirming])
 
-  const handleContractChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setContractAddress(event.target.value)
-  }
-
-  const handleLabelChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setLabel(event.target.value)
+  const handleNameChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setName(event.target.value)
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -116,8 +112,8 @@ function App() {
       return
     }
 
-    if (!contractAddress || !isAddress(contractAddress)) {
-      setFormError('Enter a valid registrar contract address.')
+    if (!registrarAddress || !isAddress(registrarAddress)) {
+      setFormError('Configured registrar contract address is invalid.')
       return
     }
 
@@ -131,13 +127,13 @@ function App() {
       return
     }
 
-    if (!label.trim()) {
-      setFormError('Label is required.')
+    if (!name.trim()) {
+      setFormError('Name is required.')
       return
     }
 
-    if (label.length > DEFAULT_LABEL_MAX) {
-      setFormError(`Label must be ${DEFAULT_LABEL_MAX} characters or fewer.`)
+    if (name.length > DEFAULT_NAME_MAX) {
+      setFormError(`Name must be ${DEFAULT_NAME_MAX} characters or fewer.`)
       return
     }
 
@@ -145,9 +141,9 @@ function App() {
       resetWrite()
       await writeContractAsync({
         abi: portoEnsRegistrarAbi,
-        address: contractAddress as `0x${string}`,
+        address: registrarAddress as `0x${string}`,
         functionName: 'register',
-        args: [parentNode as `0x${string}`, label.trim()],
+        args: [parentNode as `0x${string}`, name.trim()],
       })
     } catch (error) {
       if (error instanceof BaseError) {
@@ -179,65 +175,71 @@ function App() {
     connectError,
   ])
 
+  const themeToggleLabel = theme === 'dark' ? 'Light mode' : 'Dark mode'
+  const themeToggleAriaLabel =
+    theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+
   return (
     <div className="app">
       <header className="header">
         <div>
           <h1>Porto ENS Registrar</h1>
         </div>
-        <div className="wallet">
-          {address ? (
-            <>
-              <span className="address">Connected: {address}</span>
-              <button type="button" onClick={() => disconnect()}>
-                Disconnect
-              </button>
-            </>
-          ) : (
-            <div className="connectors">
-              {connectors.length > 0 ? (
-                connectors.map((connector) => (
-                  <button
-                    key={connector.uid}
-                    type="button"
-                    onClick={() => connect({ connector })}
-                    disabled={
-                      connectStatus === 'pending' || connector.ready === false
-                    }
-                  >
-                    {connector.name}
-                  </button>
-                ))
-              ) : (
-                <span className="status error">
-                  No browser wallets detected. Install MetaMask or Coinbase Wallet.
-                </span>
-              )}
-            </div>
-          )}
+        <div className="header-controls">
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-pressed={theme === 'dark'}
+            aria-label={themeToggleAriaLabel}
+            title={themeToggleAriaLabel}
+          >
+            {themeToggleLabel}
+          </button>
+
+          <div className="wallet">
+            {address ? (
+              <>
+                <span className="address">Connected: {address}</span>
+                <button type="button" onClick={() => disconnect()}>
+                  Disconnect
+                </button>
+              </>
+            ) : (
+              <div className="connectors">
+                {connectors.length > 0 ? (
+                  connectors.map((connector) => (
+                    <button
+                      key={connector.uid}
+                      type="button"
+                      onClick={() => connect({ connector })}
+                      disabled={
+                        connectStatus === 'pending' || connector.ready === false
+                      }
+                    >
+                      {connector.name}
+                    </button>
+                  ))
+                ) : (
+                  <span className="status error">
+                    No browser wallets detected. Install MetaMask or Coinbase Wallet.
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
       <main>
         <form className="card" onSubmit={handleSubmit}>
           <label className="field">
-            <span>Registrar Contract Address</span>
+            <span>Name</span>
             <input
               type="text"
-              value={contractAddress}
-              onChange={handleContractChange}
-              placeholder="0x..."
-              autoComplete="off"
-            />
-          </label>
-
-          <label className="field">
-            <span>Label</span>
-            <input
-              type="text"
-              value={label}
-              onChange={handleLabelChange}
-              maxLength={DEFAULT_LABEL_MAX}
+              value={name}
+              onChange={handleNameChange}
+              maxLength={DEFAULT_NAME_MAX}
               placeholder="eg. alice"
               autoComplete="off"
             />

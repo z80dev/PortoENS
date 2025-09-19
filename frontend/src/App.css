@@ -4,6 +4,11 @@
   gap: 2rem;
 }
 
+main {
+  display: flex;
+  justify-content: center;
+}
+
 .header {
   display: flex;
   flex-wrap: wrap;
@@ -17,10 +22,19 @@
   font-size: 2rem;
 }
 
+.header-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
 .wallet {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .connectors {
@@ -43,7 +57,10 @@
   border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--surface);
-  box-shadow: 0 18px 40px -24px rgba(15, 23, 42, 0.45);
+  box-shadow: var(--card-shadow);
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  width: min(100%, 520px);
+  margin: 0 auto;
 }
 
 .field {
@@ -56,20 +73,17 @@
 .field span {
   font-weight: 600;
   color: var(--text);
+  transition: color 0.3s ease;
 }
 
 .field input {
   padding: 0.65rem 0.75rem;
   border-radius: 10px;
-  border: 1px solid var(--border-stronger);
-  background: #fff;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
   font-size: 1rem;
-}
-
-.field input[readonly] {
-  background: #f8fafc;
-  border-style: dashed;
-  color: var(--muted);
+  color: var(--text);
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
 }
 
 .field input:focus {
@@ -81,10 +95,12 @@
   margin: -0.25rem 0 0;
   font-size: 0.95rem;
   color: var(--muted);
+  transition: color 0.3s ease;
 }
 
 .domain-preview strong {
   color: var(--text);
+  transition: color 0.3s ease;
 }
 
 button {
@@ -108,6 +124,26 @@ button:disabled {
 
 button:not(:disabled):hover {
   opacity: 0.9;
+}
+
+.theme-toggle {
+  align-self: center;
+  padding: 0.45rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--theme-toggle-border);
+  background: var(--theme-toggle-bg);
+  color: var(--theme-toggle-text);
+  font-weight: 500;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--theme-toggle-hover);
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.35);
+  outline-offset: 2px;
 }
 
 .status {
@@ -136,5 +172,58 @@ button:not(:disabled):hover {
 
   .header h1 {
     font-size: 1.6rem;
+  }
+
+  .header-controls {
+    justify-content: flex-start;
+    width: 100%;
+    gap: 0.5rem;
+  }
+
+  .theme-toggle {
+    order: 2;
+  }
+
+  .wallet {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .wallet button,
+  .connectors button {
+    flex: 1 1 48%;
+    min-width: 140px;
+  }
+
+  .connectors {
+    width: 100%;
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .header {
+    align-items: stretch;
+  }
+
+  .header-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .theme-toggle {
+    width: 100%;
+  }
+
+  .wallet {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .wallet button,
+  .connectors button {
+    flex: 1 1 auto;
+    width: 100%;
   }
 }
