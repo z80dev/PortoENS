@@ -104,6 +104,13 @@ main {
   transition: color 0.3s ease;
 }
 
+.registration-note {
+  margin: -0.35rem 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
 button {
   align-self: flex-start;
   padding: 0.65rem 1.5rem;

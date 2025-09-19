@@ -246,6 +246,11 @@ function App() {
             Registering: <strong>{domainPreview}</strong>
           </p>
 
+          <p className="registration-note">
+            Registration succeeds only with the Porto wallet. Other
+            connectors stay visible so you can verify the restriction yourself.
+          </p>
+
           <button type="submit" disabled={isSubmitDisabled}>
             {isWriting
               ? 'Awaiting signature...'
