@@ -7,6 +7,7 @@ on:
 
 env:
   FOUNDRY_PROFILE: ci
+  BASE_RPC_URL: https://base.llamarpc.com
 
 jobs:
   check:
@@ -17,24 +18,33 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: 3.13
+
+      - name: Sync Python environment
+        run: |
+          uv sync --frozen
+
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
 
       - name: Show Forge version
         run: |
-          forge --version
+          uv run -- forge --version
 
       - name: Run Forge fmt
         run: |
-          forge fmt --check
+          uv run -- forge fmt --check
         id: fmt
 
       - name: Run Forge build
         run: |
-          forge build --sizes
+          uv run -- forge build --sizes
         id: build
 
       - name: Run Forge tests
         run: |
-          forge test -vvv
+          uv run -- forge test -vvv
         id: test

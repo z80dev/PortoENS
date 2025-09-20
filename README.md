@@ -1,93 +1,43 @@
-## Frontend (wagmi + viem)
+# PortoENS
 
-The repository now includes a basic Vite/React frontend in `frontend/` that lets you
-call the Vyper registrar contract’s `register` function using wagmi + viem.
+## Overview
+- Vyper-based registrar that allows verified Porto accounts to register ENS subdomains through the ENS NameWrapper.
+- Verifies an EIP-7702 account's delegated implementation to ensure it matches the Porto "Ithaca" account code hash before minting.
+- Ships with a React frontend and supporting scripts/tests for running the registrar against Base mainnet data.
 
-```bash
-cd frontend
-npm install        # first time only
-npm run dev        # start on http://localhost:5173
-```
+## Key Components
+- `src/PortoENSRegistrar.vy` – Core registrar contract that mints a single subdomain per Porto account, reclaims the previously owned subdomain, and programs the Public Resolver.
+- `src/eip7702_utils.vy` – Vendored helper adapted from the `Snackmate` library with an added `_fetch_implementation` helper so we can recover the implementation address behind an EIP-7702 proxy; the latest upstream release only exposes `_fetch_delegate`.
+- `test/PortoENSRegistrar.t.sol` – Fork-based Foundry tests that exercise registration flows against the real Porto orchestrator contract.
+- `script/DeployPortoRegistrar.s.sol` – Minimal broadcast script for deploying the registrar with mainnet NameWrapper + Public Resolver addresses.
+- `frontend/` – Vite + React client (wagmi/viem) that calls `register` and tracks transaction status.
 
-Environment variables (optional) can be defined in `frontend/.env`:
+## Smart Contract Development
+1. Install [Foundry](https://book.getfoundry.sh/getting-started/installation).
+2. Build the Vyper contracts: `forge build`.
+3. Run tests (requires a Base RPC endpoint so the fork can query the live orchestrator):
+   ```bash
+   export BASE_RPC_URL="https://base-mainnet.g.alchemy.com/v2/<key>"
+   forge test
+   ```
+4. Deploy with your preferred broadcast flow. A simple example that reuses the mainnet NameWrapper/Resolver constants lives in `script/DeployPortoRegistrar.s.sol`.
 
-```
-VITE_REGISTRAR_ADDRESS=0xYourRegistrarAddress
-VITE_DEFAULT_PARENT_NAME=otrop.eth
-VITE_DEFAULT_PARENT_NODE=0xParentNodeBytes32
-```
+## Python / Boa Utilities
+- Dependencies for the Boa scripts are listed in `pyproject.toml`. Install them with your preferred tool (`uv pip install -r pyproject.toml` or `pip install -e .`).
+- `check.py` demonstrates how to fork mainnet, load the registrar + utility contracts, and inspect a Porto account's implementation address.
 
-The UI defaults the registrar address to `0x8fE6f167CB5D5427f701e220f3909a12C378bc94`. Typing a parent
-domain (e.g. `otrop.eth`) will automatically derive its namehash for you, though you can still override
-the hash manually if needed.
+## Frontend
+1. `cd frontend`
+2. Install dependencies (npm, pnpm, or bun all work; the lockfiles were generated with npm): `npm install`
+3. Start the dev server: `npm run dev`
+4. Optional `.env` overrides:
+   ```
+   VITE_REGISTRAR_ADDRESS=0xYourRegistrarAddress
+   VITE_DEFAULT_PARENT_NAME=otrop.eth
+   VITE_DEFAULT_PARENT_NODE=0xParentNodeBytes32
+   ```
+5. Visit http://localhost:5173, connect a wallet, and call `register` for a label under the configured parent name.
 
-Connect with MetaMask or Coinbase Wallet, fill in the parent node + label, and submit to
-send the transaction. The UI will surface status updates while the transaction is being
-mined.
-
-## Foundry
-
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
-
-Foundry consists of:
-
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
-
-## Documentation
-
-https://book.getfoundry.sh/
-
-## Usage
-
-### Build
-
-```shell
-$ forge build
-```
-
-### Test
-
-```shell
-$ forge test
-```
-
-### Format
-
-```shell
-$ forge fmt
-```
-
-### Gas Snapshots
-
-```shell
-$ forge snapshot
-```
-
-### Anvil
-
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
+## EIP-7702 Notes
+- Porto accounts delegate to an implementation contract often referred to as "Ithaca". The registrar slices the first 442 bytes of the implementation code, zeroes two dynamic storage slots, and compares the resulting hash against `ITHACA_ACCOUNT_CODEHASH`.
+- `_checkIsPorto` relies on `_fetch_implementation` from `eip7702_utils.vy`. Once `Snackmate` ships equivalent functionality we can drop the vendored copy in favour of the upstream package.

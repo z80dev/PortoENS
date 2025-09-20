@@ -11,13 +11,9 @@ contract MockNameWrapper {
         return _owners[tokenId];
     }
 
-    function setSubnodeOwner(
-        bytes32 parentNode,
-        string calldata label,
-        address owner,
-        uint32 fuses_,
-        uint64 expiry_
-    ) external {
+    function setSubnodeOwner(bytes32 parentNode, string calldata label, address owner, uint32 fuses_, uint64 expiry_)
+        external
+    {
         uint256 tokenId = _tokenId(parentNode, label);
         _owners[tokenId] = owner;
         fuses[tokenId] = fuses_;

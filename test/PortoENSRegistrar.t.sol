@@ -47,9 +47,8 @@ contract PortoENSRegistrarTest is Test {
         emit log_named_uint("Implementation Code Length", implementationCode.length);
         emit log_named_bytes32("Implementation Code Hash", keccak256(implementationCode));
 
-        uint256 prefixLength = implementationCode.length < CODE_PREFIX_LENGTH
-            ? implementationCode.length
-            : CODE_PREFIX_LENGTH;
+        uint256 prefixLength =
+            implementationCode.length < CODE_PREFIX_LENGTH ? implementationCode.length : CODE_PREFIX_LENGTH;
         bytes memory prefix = new bytes(CODE_PREFIX_LENGTH);
         for (uint256 i; i < prefixLength; ++i) {
             prefix[i] = implementationCode[i];
@@ -91,8 +90,7 @@ contract PortoENSRegistrarTest is Test {
         resolver = new MockPublicResolver();
 
         registrarAddress = vm.deployCode(
-            "out/PortoENSRegistrar.vy/PortoENSRegistrar.json",
-            abi.encode(address(wrapper), address(resolver))
+            "out/PortoENSRegistrar.vy/PortoENSRegistrar.json", abi.encode(address(wrapper), address(resolver))
         );
         registrar = IPortoENSRegistrar(registrarAddress);
         emit log_named_address("Wrapper", address(wrapper));
@@ -117,8 +115,7 @@ contract PortoENSRegistrarTest is Test {
         emit log_named_address("Owner First Node After First Register", wrapper.ownerOf(uint256(firstNode)));
         emit log_named_address("Resolver First Node After First Register", resolver.addr(firstNode));
         emit log_named_bytes32(
-            "Registered Node By Address After First",
-            registrar.registered_node_by_address(PORTO_ACCOUNT)
+            "Registered Node By Address After First", registrar.registered_node_by_address(PORTO_ACCOUNT)
         );
 
         assertEq(wrapper.ownerOf(uint256(firstNode)), PORTO_ACCOUNT, "first owner");
@@ -132,8 +129,7 @@ contract PortoENSRegistrarTest is Test {
         emit log_named_address("Owner Second Node After Second Register", wrapper.ownerOf(uint256(secondNode)));
         emit log_named_address("Resolver Second Node After Second Register", resolver.addr(secondNode));
         emit log_named_bytes32(
-            "Registered Node By Address After Second",
-            registrar.registered_node_by_address(PORTO_ACCOUNT)
+            "Registered Node By Address After Second", registrar.registered_node_by_address(PORTO_ACCOUNT)
         );
 
         assertEq(wrapper.ownerOf(uint256(firstNode)), registrarAddress, "old node reclaimed");
