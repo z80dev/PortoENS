@@ -17,7 +17,7 @@ VITE_DEFAULT_PARENT_NAME=otrop.eth
 VITE_DEFAULT_PARENT_NODE=0xParentNodeBytes32
 ```
 
-The UI defaults the registrar address to `0xB0df238FF54B2c102Fe1E81191A4f806937016D7`. Typing a parent
+The UI defaults the registrar address to `0x8fE6f167CB5D5427f701e220f3909a12C378bc94`. Typing a parent
 domain (e.g. `otrop.eth`) will automatically derive its namehash for you, though you can still override
 the hash manually if needed.
 

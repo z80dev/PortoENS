@@ -13,7 +13,7 @@ import { portoEnsRegistrarAbi } from './lib/portoEnsRegistrarAbi'
 import { useTheme } from './lib/useTheme'
 
 const DEFAULT_NAME_MAX = 32
-const DEFAULT_REGISTRAR_ADDRESS = '0xB0df238FF54B2c102Fe1E81191A4f806937016D7' as const
+const DEFAULT_REGISTRAR_ADDRESS = '0x8fE6f167CB5D5427f701e220f3909a12C378bc94' as const
 const DEFAULT_PARENT_NAME = 'otrop.eth'
 
 function App() {
